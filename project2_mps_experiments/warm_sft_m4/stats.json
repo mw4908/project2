@@ -1,0 +1,12 @@
+{
+  "seconds": 451.22105079190806,
+  "peak_allocated_gib": 2.700791358947754,
+  "memory_method": "sampled live MPS tensor allocations",
+  "requested_sample_interval_ms": 10.0,
+  "memory_samples": 36807,
+  "gpu": "Apple GPU (MPS)",
+  "trainable_parameters": 540672,
+  "examples": 1800,
+  "epochs": 2,
+  "seed": 42
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "epoch": 1,
+    "checkpoint": "warm_sft_m4/checkpoint-225",
+    "overall": 0.55,
+    "easy": 0.99,
+    "medium": 0.61,
+    "hard": 0.05,
+    "invalid_format": 0
+  },
+  {
+    "epoch": 2,
+    "checkpoint": "warm_sft_m4/checkpoint-450",
+    "overall": 0.5633333333333334,
+    "easy": 0.99,
+    "medium": 0.64,
+    "hard": 0.06,
+    "invalid_format": 0
+  }
+]

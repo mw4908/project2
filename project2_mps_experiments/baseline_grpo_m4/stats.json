@@ -1,0 +1,12 @@
+{
+  "trainable_parameters": 540672,
+  "seconds": 326.2386257080361,
+  "peak_allocated_gib": 2.105215311050415,
+  "memory_method": "sampled live MPS tensor allocations",
+  "requested_sample_interval_ms": 10.0,
+  "memory_samples": 26949,
+  "gpu": "Apple GPU (MPS)",
+  "init_adapter": null,
+  "steps": 150,
+  "seed": 42
+}

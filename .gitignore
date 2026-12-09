@@ -8,3 +8,19 @@
 # Files that might be created on folder deletion
 .AppleDouble
 .LSOverride
+
+# Python environments and caches
+.venv*/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Temporary experiments
+smoke_m4/
+
+# Unnecessary training artifacts
+optimizer.pt
+scheduler.pt
+rng_state.pth
+training_args.bin

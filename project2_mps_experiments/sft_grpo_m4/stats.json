@@ -1,0 +1,12 @@
+{
+  "trainable_parameters": 540672,
+  "seconds": 325.1167792080669,
+  "peak_allocated_gib": 1.9968223571777344,
+  "memory_method": "sampled live MPS tensor allocations",
+  "requested_sample_interval_ms": 10.0,
+  "memory_samples": 25916,
+  "gpu": "Apple GPU (MPS)",
+  "init_adapter": "warm_sft_m4/checkpoint-450",
+  "steps": 150,
+  "seed": 42
+}

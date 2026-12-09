@@ -1,0 +1,7 @@
+{
+  "seconds": 75.07203095895238,
+  "peak_allocated_gib": 1.877450704574585,
+  "memory_method": "sampled live MPS tensor allocations",
+  "requested_sample_interval_ms": 10.0,
+  "memory_samples": 6272
+}
