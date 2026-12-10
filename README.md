@@ -1,7 +1,7 @@
 # Deep Learning Project 2 — Fall 2026
 
 ## Colab
-Open `baseline_fall26.ipynb` in Google Colab, select Runtime > Change runtime type > GPU, and run all cells. Upload `mp2_fall26_student.zip` when prompted. The notebook installs pinned libraries in the current runtime, runs the scripts in a clean subprocess, evaluates the base model, trains a GRPO adapter, evaluates it, and creates `submission.csv`. It also downloads an archive of the run (adapter, logs, predictions, and traces). The GPU runtime must have a CUDA-enabled PyTorch installation. No API key or vLLM is required; internet is needed for pip and model downloads. On V100/T4 use FP16 and on A100 use BF16. If PyTorch does not support your GPU, use a compatible CUDA 12.x build (e.g., PyTorch 2.7.1 cu126 on Python 3.9–3.13 in an appropriate environment).
+Open `baseline_fall26.ipynb` in Google Colab, select Runtime > Change runtime type > GPU, and run it from a checkout of this repository. The notebook can also use an uploaded student ZIP. Use the scripts from this branch for checkpoint support. The notebook installs the pinned libraries, runs each stage in a fresh subprocess, evaluates the base model and trained adapter, and creates `submission.csv` and a reproducibility archive. Use a CUDA-enabled PyTorch installation. The script automatically uses FP16 on V100/T4 and BF16 on A100.
 
 ## Local GPU / NYU HPC
 Unzip the package and run in its directory, using a single CUDA GPU.
@@ -16,7 +16,23 @@ python baseline.py predict --adapter run/adapter --data validation.csv --output 
 python baseline.py predict --adapter run/adapter --data test.csv --output submission.csv
 ```
 
-The smoke run is optional and is not the final run. Each training run starts from the original base model. The 150-step baseline uses 8 completions per optimizer step (two groups of four); it samples 300 training prompts in one pass, not all 1,800. Increase steps as compute permits. The model uses a fixed prompt and parser, greedy decoding, and a maximum of 64 new tokens. Report all experiments, peak allocated GPU memory, and elapsed time. No accuracy or runtime is guaranteed; the scripts are starter code, not a tuned solution.
+The smoke run is optional. A fresh baseline starts from the original base model. The 150-step run uses eight completions per optimizer step (two groups of four), covering 300 training prompts. For evaluation and submission, the model uses a fixed prompt and parser, greedy decoding, and a maximum of 64 new tokens.
+
+## Resume training
+
+GRPO saves a full `checkpoint-N` directory every 25 optimizer steps by default and at the final step. Use `--save-steps` to control the interval. The checkpoint contains the adapter, optimizer and scheduler state, and trainer state with the metrics logged so far. The finished run also exports `adapter/`, `history.json`, and `stats.json`.
+
+To continue an interrupted run, add `--resume-from-checkpoint` with the path to the last complete checkpoint. Keep the original data, seed, model settings, and total step target. For example, if a 150-step run reached a checkpoint at step 75:
+
+```bash
+python baseline.py train --steps 150 --output run --resume-from-checkpoint run/checkpoint-75
+```
+
+Keep the entire checkpoint directory on persistent storage if the runtime can be reset. In Colab, set `RUN_DIR` to a directory on mounted storage before training and set `RESUME_FROM` to a saved checkpoint when restarting. Existing adapters and JSON histories support evaluation and analysis. Resuming the optimizer requires a full checkpoint and PyTorch 2.6 or newer with the pinned Transformers release.
+
+## Apple Silicon experiments
+
+Run the notebooks in `project2_mps_experiments/` from that directory using an MPS-enabled Python kernel. Notebook 01 measures the frozen model and runs a smoke test. Notebook 02 runs GRPO from the base model or a selected SFT adapter. Notebook 03 trains and evaluates the SFT-only warm start. For an interrupted MPS GRPO run, use the same resume flags with `mps_baseline.py` and repeat `--init-adapter` if the original run used it. The pinned Trainer omits the MPS device's random generator state, so post-resume completions can differ from an uninterrupted run. New SFT runs save a Trainer checkpoint at the end of each epoch.
 
 ## Data
 - `train.csv`: 1,800 labeled rows (the only permitted training data)
