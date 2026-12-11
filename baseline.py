@@ -6,10 +6,18 @@ import json
 import time
 from pathlib import Path
 
+from grpo_experiment import (
+    CAP,
+    MODEL,
+    check_prediction_paths,
+    check_trainable_parameters,
+    lora_config,
+    plot_rewards,
+    prepare_run,
+    report_accuracy,
+    save_training_config,
+)
 from reward import messages, parse_answer
-
-MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
-CAP = 1_000_000
 
 
 def load_base():
@@ -35,65 +43,21 @@ def load_base():
 def train(args):
     import torch
     from datasets import Dataset
-    from peft import LoraConfig, get_peft_model
+    from peft import get_peft_model
     from transformers import set_seed
     from trl import GRPOConfig, GRPOTrainer
 
     from reward import arithmetic_reward
 
-    if args.save_steps < 1:
-        raise ValueError("--save-steps must be a positive integer.")
-
+    prepare_run(args, "cuda")
     resume = args.resume_from_checkpoint
-    if resume is None and any(args.output.glob("checkpoint-*")):
-        raise FileExistsError(
-            f"{args.output} already contains checkpoints. "
-            "Choose a new output folder or pass --resume-from-checkpoint."
-        )
-    if resume is not None and not all(
-        (resume / name).is_file()
-        for name in (
-            "adapter_config.json",
-            "adapter_model.safetensors",
-            "optimizer.pt",
-            "scheduler.pt",
-            "rng_state.pth",
-            "trainer_state.json",
-        )
-    ):
-        raise ValueError(f"Expected a complete Trainer checkpoint in {resume}")
-    if resume is not None:
-        state = json.loads((resume / "trainer_state.json").read_text())
-        if state["global_step"] >= args.steps:
-            raise ValueError(
-                f"{resume} has already reached step {state['global_step']}. "
-                "Set a larger --steps value to continue training."
-            )
-
     set_seed(args.seed)
     model, tokenizer, bf16 = load_base()
     if resume is not None and not bf16 and not (resume / "scaler.pt").is_file():
         raise ValueError(f"FP16 resumption requires the gradient scaler state in {resume}")
 
-    # LoRA freezes the base model and adds trainable weights to query/value projections.
-    model = get_peft_model(
-        model,
-        LoraConfig(
-            task_type="CAUSAL_LM",
-            r=args.rank,
-            lora_alpha=2 * args.rank,
-            target_modules=["q_proj", "v_proj"],
-            lora_dropout=0.0,
-            bias="none",
-        ),
-    )
-    # FP16 gradient scaling expects the trainable adapter weights in FP32.
-    for parameter in model.parameters():
-        if parameter.requires_grad:
-            parameter.data = parameter.data.float()
-    trainable_count = sum(p.numel() for p in model.parameters() if p.requires_grad)
-    print(f"Trainable parameters: {trainable_count:,}")
-    assert 0 < trainable_count <= CAP
+    model = get_peft_model(model, lora_config(args.hybrid, args.rank))
+    trainable_count = check_trainable_parameters(model, args.hybrid)
 
     # Keep the label available to the reward function. Only the prompt is shown to the model.
     with args.data.open(newline="") as source:
@@ -135,6 +99,8 @@ def train(args):
         remove_unused_columns=False,
         seed=args.seed,
     )
+    if args.hybrid:
+        save_training_config(args.output, model, config)
     trainer = GRPOTrainer(
         model=model,
         args=config,
@@ -163,12 +129,15 @@ def train(args):
     }
     (args.output / "stats.json").write_text(json.dumps(stats, indent=2))
     print(stats)
+    if args.hybrid:
+        plot_rewards(args.output, trainer.state.log_history)
 
 
 def predict(args):
     import torch
     from peft import PeftModel
 
+    hybrid = check_prediction_paths(args.adapter, args.output)
     model, tokenizer, _ = load_base()
     if args.adapter:
         model = PeftModel.from_pretrained(model, str(args.adapter))
@@ -222,19 +191,7 @@ def predict(args):
         "".join(json.dumps(trace) + "\n" for trace in traces)
     )
 
-    # Validation has ground truth. Test rows go straight to the submission CSV.
-    if rows and "answer" in rows[0]:
-        for level in ("all", "easy", "medium", "hard"):
-            pairs = [
-                (row, prediction)
-                for row, prediction in zip(rows, predictions)
-                if level == "all" or row["difficulty"] == level
-            ]
-            if pairs:
-                correct = sum(
-                    int(row["answer"]) == prediction["answer"] for row, prediction in pairs
-                )
-                print(f"{level}: {correct / len(pairs):.2%} (n={len(pairs)})")
+    report_accuracy(rows, predictions, args.output, hybrid)
     print(f"Saved {len(predictions)} predictions to {args.output}")
 
 
@@ -244,9 +201,13 @@ if __name__ == "__main__":
 
     training = commands.add_parser("train")
     training.add_argument("--data", type=Path, default=Path("train.csv"))
-    training.add_argument("--output", type=Path, default=Path("run"))
+    training.add_argument("--output", type=Path)
     training.add_argument("--steps", type=int, default=150, help="Total optimizer steps.")
-    training.add_argument("--rank", type=int, default=8)
+    adapter = training.add_mutually_exclusive_group()
+    adapter.add_argument("--rank", type=int, help="Baseline query/value LoRA rank (default 8).")
+    adapter.add_argument(
+        "--hybrid", action="store_true", help="Rank-2 LoRA on attention and MLP projections."
+    )
     training.add_argument("--lr", type=float, default=2e-5)
     training.add_argument("--seed", type=int, default=42)
     training.add_argument(
