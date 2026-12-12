@@ -1,0 +1,38 @@
+{
+  "system": "You are Qwen, created by Alibaba Cloud. You are a helpful assistant.",
+  "examples": [
+    [
+      "76 * 92 - 36",
+      "76 * 92 = (70 + 6) * 92 = 6440 + 552 = 6992\n6992 - 36 = 6956\nFINAL: 6956"
+    ],
+    [
+      "69 + 92",
+      "69 + 92 = 161\nFINAL: 161"
+    ],
+    [
+      "47 * 4",
+      "47 * 4 = 188\nFINAL: 188"
+    ],
+    [
+      "13 + 7 * 8",
+      "7 * 8 = 56\n13 + 56 = 69\nFINAL: 69"
+    ],
+    [
+      "66 - 41",
+      "66 - 41 = 25\nFINAL: 25"
+    ],
+    [
+      "26 * 86 - 32",
+      "26 * 86 = (20 + 6) * 86 = 1720 + 516 = 2236\n2236 - 32 = 2204\nFINAL: 2204"
+    ],
+    [
+      "(36 - 17) * 4",
+      "36 - 17 = 19\n19 * 4 = 76\nFINAL: 76"
+    ],
+    [
+      "54 + 5 * 9",
+      "5 * 9 = 45\n54 + 45 = 99\nFINAL: 99"
+    ]
+  ],
+  "question": "Calculate {expression}. Show one short equation per operation. End with a separate line FINAL: followed by the integer answer."
+}

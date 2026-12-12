@@ -1,0 +1,21 @@
+{"id": "validation_0003", "expression": "66 * 78 - 26", "expected": 5122, "prediction": 5902, "completion": "66 * 78 = (70 + 6) * 78 = 70 * 78 + 6 * 78 = 5460 + 468 = 5928\n5928 - 26 = 5902\nFINAL: 5902"}
+{"id": "validation_0009", "expression": "39 * 64 - 29", "expected": 2467, "prediction": 2547, "completion": "39 * 64 = 2576\n2576 - 29 = 2547\nFINAL: 2547"}
+{"id": "validation_0020", "expression": "72 * 85 - 44", "expected": 6076, "prediction": 6036, "completion": "72 * 85 = 6080\n6080 - 44 = 6036\nFINAL: 6036"}
+{"id": "validation_0065", "expression": "63 * 73 - 16", "expected": 4583, "prediction": 4523, "completion": "63 * 73 = 4539\n4539 - 16 = 4523\nFINAL: 4523"}
+{"id": "validation_0066", "expression": "56 * 78 - 25", "expected": 4343, "prediction": 4419, "completion": "56 * 78 = 4444\n4444 - 25 = 4419\nFINAL: 4419"}
+{"id": "validation_0071", "expression": "11 * 46 - 93", "expected": 413, "prediction": 403, "completion": "11 * 46 = 496\n496 - 93 = 403\nFINAL: 403"}
+{"id": "validation_0095", "expression": "57 * 79 - 22", "expected": 4481, "prediction": 4571, "completion": "57 * 79 = 4593\n4593 - 22 = 4571\nFINAL: 4571"}
+{"id": "validation_0108", "expression": "78 * 97 - 68", "expected": 7498, "prediction": 7618, "completion": "78 * 97 = 7686\n7686 - 68 = 7618\nFINAL: 7618"}
+{"id": "validation_0127", "expression": "61 * 68 - 36", "expected": 4112, "prediction": 3632, "completion": "61 * 68 = (60 + 1) * 68 = 3600 + 68 = 3668\n3668 - 36 = 3632\nFINAL: 3632"}
+{"id": "validation_0130", "expression": "83 * 98 - 18", "expected": 8116, "prediction": 7716, "completion": "83 * 98 = (80 + 3) * 98 = 7440 + 294 = 7734\n7734 - 18 = 7716\nFINAL: 7716"}
+{"id": "validation_0137", "expression": "36 * 82 - 50", "expected": 2902, "prediction": 2942, "completion": "36 * 82 = 2992\n2992 - 50 = 2942\nFINAL: 2942"}
+{"id": "validation_0141", "expression": "67 * 78 - 39", "expected": 5187, "prediction": 4707, "completion": "67 * 78 = (60 + 7) * 78 = 4200 + 546 = 4746\n4746 - 39 = 4707\nFINAL: 4707"}
+{"id": "validation_0156", "expression": "31 * 67 - 32", "expected": 2045, "prediction": 2025, "completion": "31 * 67 = 2057\n2057 - 32 = 2025\nFINAL: 2025"}
+{"id": "validation_0157", "expression": "47 * 76 - 57", "expected": 3515, "prediction": 3495, "completion": "47 * 76 = 3552\n3552 - 57 = 3495\nFINAL: 3495"}
+{"id": "validation_0188", "expression": "78 * 88 - 27", "expected": 6837, "prediction": 7037, "completion": "78 * 88 = (80 + 8) * 88 = 6400 + 664 = 7064\n7064 - 27 = 7037\nFINAL: 7037"}
+{"id": "validation_0195", "expression": "79 * 97 - 43", "expected": 7620, "prediction": 7610, "completion": "79 * 97 = (80 - 1) * 97 = 80 * 97 - 1 * 97 = 7760 - 97 = 7663\n7663 - 43 = 7610\nFINAL: 7610"}
+{"id": "validation_0208", "expression": "42 * 66 - 35", "expected": 2737, "prediction": 2807, "completion": "42 * 66 = 2832\n2832 - 35 = 2807\nFINAL: 2807"}
+{"id": "validation_0235", "expression": "26 * 86 - 69", "expected": 2167, "prediction": 1767, "completion": "26 * 86 = (20 + 6) * 86 = 1320 + 516 = 1836\n1836 - 69 = 1767\nFINAL: 1767"}
+{"id": "validation_0248", "expression": "70 * 87 - 34", "expected": 6056, "prediction": 1145, "completion": "70 * 87 = (70 + 7) * 87 = 590 + 589 = 1179\n1179 - 34 = 1145\nFINAL: 1145"}
+{"id": "validation_0268", "expression": "27 * 71 - 58", "expected": 1859, "prediction": 1919, "completion": "27 * 71 = 1977\n1977 - 58 = 1919\nFINAL: 1919"}
+{"id": "validation_0279", "expression": "59 * 72 - 55", "expected": 4193, "prediction": 4313, "completion": "59 * 72 = 4368\n4368 - 55 = 4313\nFINAL: 4313"}
