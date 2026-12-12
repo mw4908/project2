@@ -1,4 +1,5 @@
 """Sample live MPS tensor allocations inside the process doing the work."""
+
 import threading
 import time
 
@@ -23,6 +24,7 @@ class MPSMemory:
         self.peak = self.samples = 0
         self.error = None
         self.stop = threading.Event()
+        # Finish previously queued GPU work before timing and sampling this workload.
         torch.mps.synchronize()
         self.start = time.monotonic()
         self._sample()
@@ -36,14 +38,20 @@ class MPSMemory:
         finally:
             self.stop.set()
             self.thread.join()
+
         if exc_type is None:
             if self.error is not None:
                 raise RuntimeError("MPS memory sampling failed") from self.error
             self._sample()
-            self.stats = dict(seconds=time.monotonic() - self.start,
-                              peak_allocated_gib=self.peak / 2**30,
-                              memory_method="sampled live MPS tensor allocations",
-                              requested_sample_interval_ms=self.interval_seconds * 1000,
-                              memory_samples=self.samples)
-            print(f"Sampled peak MPS tensor memory: {self.stats['peak_allocated_gib']:.3f} GiB"
-                  f" | elapsed: {self.stats['seconds']:.1f} s", flush=True)
+            self.stats = {
+                "seconds": time.monotonic() - self.start,
+                "peak_allocated_gib": self.peak / 2**30,
+                "memory_method": "sampled live MPS tensor allocations",
+                "requested_sample_interval_ms": self.interval_seconds * 1000,
+                "memory_samples": self.samples,
+            }
+            print(
+                f"Sampled peak MPS tensor memory: {self.stats['peak_allocated_gib']:.3f} GiB"
+                f" | elapsed: {self.stats['seconds']:.1f} s",
+                flush=True,
+            )
